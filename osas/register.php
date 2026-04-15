@@ -2,30 +2,38 @@
 require_once 'config.php';
 
 if (isLoggedIn()) {
-    redirect($_SESSION['role'] === 'admin' ? '/admin/dashboard.php' : '/apply.php');
+    redirect($_SESSION['role'] === 'admin' ? 'admin/dashboard.php' : 'apply.php');
 }
 
 $errors = [];
-$data   = [];
+$data = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $data = [
         'full_name' => sanitize($_POST['full_name'] ?? ''),
-        'email'     => sanitize($_POST['email'] ?? ''),
-        'phone'     => sanitize($_POST['phone'] ?? ''),
-        'password'  => $_POST['password'] ?? '',
-        'confirm'   => $_POST['confirm'] ?? '',
+        'email' => sanitize($_POST['email'] ?? ''),
+        'phone' => sanitize($_POST['phone'] ?? ''),
+        'password' => $_POST['password'] ?? '',
+        'confirm' => $_POST['confirm'] ?? '',
     ];
 
-    if (empty($data['full_name']))   $errors[] = 'Full name is required.';
-    if (empty($data['email']) || !filter_var($data['email'], FILTER_VALIDATE_EMAIL))
-                                      $errors[] = 'A valid email address is required.';
-    if (empty($data['phone']))        $errors[] = 'Phone number is required.';
-    if (strlen($data['password']) < 6)$errors[] = 'Password must be at least 6 characters.';
-    if ($data['password'] !== $data['confirm']) $errors[] = 'Passwords do not match.';
+    if ($data['full_name'] === '') {
+        $errors[] = 'Full name is required.';
+    }
+    if ($data['email'] === '' || !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+        $errors[] = 'A valid email address is required.';
+    }
+    if ($data['phone'] === '') {
+        $errors[] = 'Phone number is required.';
+    }
+    if (strlen($data['password']) < 6) {
+        $errors[] = 'Password must be at least 6 characters.';
+    }
+    if ($data['password'] !== $data['confirm']) {
+        $errors[] = 'Passwords do not match.';
+    }
 
-    if (empty($errors)) {
-        // Check if email exists
+    if (!$errors) {
         $chk = $conn->prepare("SELECT id FROM users WHERE email = ?");
         $chk->bind_param('s', $data['email']);
         $chk->execute();
@@ -36,26 +44,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $chk->close();
     }
 
-    if (empty($errors)) {
+    if (!$errors) {
         $hashed = password_hash($data['password'], PASSWORD_BCRYPT);
         $stmt = $conn->prepare(
-            "INSERT INTO users (full_name, email, phone, password, role) VALUES (?,?,?,'student','student')"
+            "INSERT INTO users (full_name, email, phone, password, role) VALUES (?,?,?,?, 'student')"
         );
-        // Fix: role is hardcoded, adjust query
-        $stmt->close();
+        $stmt->bind_param('ssss', $data['full_name'], $data['email'], $data['phone'], $hashed);
 
-        $stmt2 = $conn->prepare(
-            "INSERT INTO users (full_name, email, phone, password) VALUES (?,?,?,?)"
-        );
-        $stmt2->bind_param('ssss', $data['full_name'], $data['email'], $data['phone'], $hashed);
-
-        if ($stmt2->execute()) {
+        if ($stmt->execute()) {
             flash('success', 'Account created successfully! Please log in.');
-            redirect('/index.php');
+            redirect('index.php');
         } else {
             $errors[] = 'Registration failed. Please try again.';
         }
-        $stmt2->close();
+        $stmt->close();
     }
 }
 ?>
@@ -64,8 +66,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register — OSAS | Kabarak University</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <title>Register - OSAS | Kabarak University</title>
+    <link rel="stylesheet" href="<?= h(url('css/style.css')) ?>">
 </head>
 <body class="auth-page">
     <div class="auth-container" style="max-width:500px;">
@@ -78,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="auth-body">
             <?php if ($errors): ?>
                 <div class="alert alert-error">
-                    ❌ <strong>Please fix the following:</strong><br>
+                    <strong>Please fix the following:</strong><br>
                     <ul style="margin:6px 0 0 16px;">
                         <?php foreach ($errors as $e): ?><li><?= h($e) ?></li><?php endforeach; ?>
                     </ul>
@@ -122,18 +124,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </p>
 
                 <button type="submit" class="btn btn-primary btn-block btn-lg">
-                    📝 Create Account
+                    Create Account
                 </button>
             </form>
         </div>
 
         <div class="auth-footer">
-            Already have an account? <a href="/index.php">Sign in here</a>
+            Already have an account? <a href="<?= h(url('index.php')) ?>">Sign in here</a>
         </div>
     </div>
 
     <script>
-    // Password strength indicator
     const pwd = document.querySelector('input[name="password"]');
     const con = document.querySelector('input[name="confirm"]');
     con.addEventListener('input', () => {

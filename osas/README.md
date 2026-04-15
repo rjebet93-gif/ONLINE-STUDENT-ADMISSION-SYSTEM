@@ -1,126 +1,75 @@
-# 🎓 ONLINE STUDENT ADMISSION SYSTEM (OSAS)
-## Kabarak University — DIT Project | Ruth Jebet | March 2026
+# ONLINE STUDENT ADMISSION SYSTEM (OSAS)
+## Kabarak University | DIT Project | Ruth Jebet | March 2026
 
----
+## Overview
 
-## 📋 PROJECT OVERVIEW
+This is a web-based Online Student Admission System built with:
 
-A fully functional web-based Online Student Admission System built with:
-- **PHP** (Server-side logic)
-- **MySQL** (Database)
-- **HTML & CSS** (Front-end)
-- **JavaScript** (Client-side interactions)
-- **XAMPP** (Local development server)
+- PHP
+- MySQL
+- HTML and CSS
+- JavaScript
+- XAMPP
 
----
+## Project Structure
 
-## 🚀 SETUP INSTRUCTIONS (How to Run)
-
-### Step 1: Install XAMPP
-Download and install XAMPP from https://www.apachefriends.org  
-Start **Apache** and **MySQL** from the XAMPP Control Panel.
-
-### Step 2: Copy Project Files
-Copy the entire `osas` folder to:
-```
-C:\xampp\htdocs\osas\          (Windows)
-/Applications/XAMPP/htdocs/osas/  (Mac)
-/opt/lampp/htdocs/osas/           (Linux)
-```
-
-### Step 3: Set Up the Database
-1. Open your browser and go to: http://localhost/phpmyadmin
-2. Click **"Import"** in the top menu
-3. Click **"Choose File"** and select `setup.sql` from the project folder
-4. Click **"Go"** to run the script
-
-OR run in the MySQL terminal:
-```sql
-source C:/xampp/htdocs/osas/setup.sql;
-```
-
-### Step 4: Open the System
-Open your browser and go to:
-```
-http://localhost/osas/
-```
-
----
-
-## 🔑 DEFAULT LOGIN CREDENTIALS
-
-| Role          | Email                 | Password   |
-|---------------|-----------------------|------------|
-| Administrator | admin@osas.ac.ke      | Admin@123  |
-| Test Student  | student@test.com      | Test@123   |
-
----
-
-## 📁 PROJECT FILE STRUCTURE
-
-```
+```text
 osas/
-├── index.php           ← Login Page
-├── register.php        ← Student Registration
-├── apply.php           ← Application Form
-├── status.php          ← Application Status (Student)
-├── logout.php          ← Logout Handler
-├── config.php          ← Database Configuration
-├── setup.sql           ← Database Setup Script
-├── css/
-│   └── style.css       ← Shared Stylesheet
 ├── admin/
-│   ├── dashboard.php   ← Admin Dashboard
-│   └── view.php        ← View & Review Application
-└── uploads/            ← Uploaded documents stored here
+│   ├── dashboard.php
+│   ├── settings_save.php
+│   └── view.php
+├── css/
+│   └── style.css
+├── uploads/
+│   └── .htaccess
+├── apply.php
+├── config.php
+├── download.php
+├── index.php
+├── logout.php
+├── README.md
+├── register.php
+├── setup.sql
+└── status.php
 ```
 
----
+## Default Login Credentials
 
-## ✨ KEY FEATURES
+- Administrator: `admin@osas.ac.ke` / `Admin@123`
+- Test Student: `student@test.com` / `Test@123`
 
-### Student Side
-- ✅ Account registration with validation
-- ✅ Secure login with password hashing
-- ✅ Full application form (personal, academic, programme, guardian info)
-- ✅ Document upload (KCSE certificate, ID, passport photo)
-- ✅ Real-time application status tracking
+## Step-by-Step Setup
 
-### Admin Side
-- ✅ Secure admin dashboard
-- ✅ Summary statistics (total, pending, approved, rejected)
-- ✅ Filter applications by status (Pending / Approved / Rejected)
-- ✅ Search applications by name, programme, or email
-- ✅ View full application details
-- ✅ Approve or reject applications with comments
+1. Install XAMPP from [Apache Friends](https://www.apachefriends.org/).
+2. Start `Apache` and `MySQL` from the XAMPP Control Panel.
+3. Copy the `osas` folder into `C:\xampp\htdocs\osas\`.
+4. Open [http://localhost/phpmyadmin](http://localhost/phpmyadmin).
+5. Create a database import by selecting `setup.sql` from this project and running it.
+6. Open the system in your browser at [http://localhost/osas/](http://localhost/osas/).
 
-### Security Features
-- ✅ Password hashing (bcrypt)
-- ✅ SQL injection prevention (prepared statements)
-- ✅ Session-based authentication
-- ✅ Role-based access control (student vs admin)
-- ✅ Input sanitization on all forms
+## How the System Works
 
----
+### Student flow
 
-## 🛠️ TECHNOLOGIES USED
+1. Open the login page.
+2. Register a new student account or sign in with the sample student account.
+3. Complete the application form.
+4. Upload supporting documents.
+5. Submit the application.
+6. Open the status page to track progress and manage uploaded documents.
 
-| Technology     | Version     | Purpose                            |
-|----------------|-------------|------------------------------------|
-| PHP            | 8.x         | Server-side scripting              |
-| MySQL          | 8.x         | Database management                |
-| HTML5          | —           | Web page structure                 |
-| CSS3           | —           | Styling and layout                 |
-| JavaScript     | ES6+        | Client-side interactions           |
-| XAMPP          | 8.x         | Local development environment      |
+### Admin flow
 
----
+1. Sign in with the administrator account.
+2. Open the dashboard to see totals and recent applications.
+3. Go to `Applications` to search, filter, and bulk update records.
+4. Open `Review` on an individual application.
+5. Approve, reject, or return the application to pending.
+6. Use `Settings` to update the admin email, password, and default intake.
 
-## 📞 CONTACT
+## Important Notes
 
-**Student:** Ruth Jebet  
-**Reg. No.:** DIT/N/3861/09/24  
-**Institution:** Kabarak University  
-**School:** School of Science, Engineering and Technology  
-**Department:** Computer Science and Information Technology  
-**Year:** 2026
+- Re-import `setup.sql` if you want a fresh database state.
+- Uploaded documents are protected from direct public access and are served through `download.php`.
+- The project now supports running from `/osas/` without broken links.

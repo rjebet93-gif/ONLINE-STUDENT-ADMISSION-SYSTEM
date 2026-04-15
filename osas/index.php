@@ -1,18 +1,17 @@
 <?php
 require_once 'config.php';
 
-// Already logged in? Redirect
 if (isLoggedIn()) {
-    redirect($_SESSION['role'] === 'admin' ? '/admin/dashboard.php' : '/apply.php');
+    redirect($_SESSION['role'] === 'admin' ? 'admin/dashboard.php' : 'apply.php');
 }
 
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email    = sanitize($_POST['email'] ?? '');
+    $email = sanitize($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
 
-    if (empty($email) || empty($password)) {
+    if ($email === '' || $password === '') {
         $error = 'Please enter both email and password.';
     } else {
         $stmt = $conn->prepare("SELECT id, full_name, password, role FROM users WHERE email = ?");
@@ -22,13 +21,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($user = $result->fetch_assoc()) {
             if (password_verify($password, $user['password'])) {
-                $_SESSION['user_id']   = $user['id'];
+                $_SESSION['user_id'] = $user['id'];
                 $_SESSION['full_name'] = $user['full_name'];
-                $_SESSION['email']     = $email;
-                $_SESSION['role']      = $user['role'];
+                $_SESSION['email'] = $email;
+                $_SESSION['role'] = $user['role'];
 
                 flash('success', 'Welcome back, ' . $user['full_name'] . '!');
-                redirect($user['role'] === 'admin' ? '/admin/dashboard.php' : '/apply.php');
+                redirect($user['role'] === 'admin' ? 'admin/dashboard.php' : 'apply.php');
             } else {
                 $error = 'Invalid email or password.';
             }
@@ -44,15 +43,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login — OSAS | Kabarak University</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <title>Login - OSAS | Kabarak University</title>
+    <link rel="stylesheet" href="<?= h(url('css/style.css')) ?>">
 </head>
 <body class="auth-page">
     <div class="auth-container">
         <div class="auth-header">
             <div class="auth-icon">KU</div>
             <h1>Student Admission Portal</h1>
-            <p>Kabarak University — Online Admission System</p>
+            <p>Kabarak University - Online Admission System</p>
         </div>
 
         <div class="auth-body">
@@ -61,8 +60,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </h2>
 
             <?php if ($error): ?>
-                <div class="alert alert-error">❌ <?= h($error) ?></div>
+                <div class="alert alert-error">Error <?= h($error) ?></div>
             <?php endif; ?>
+
+            <?php showFlash(); ?>
 
             <form method="POST" action="" novalidate>
                 <div class="form-group">
@@ -80,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:0.5rem;">
-                    🔐 Sign In
+                    Sign In
                 </button>
             </form>
         </div>
@@ -88,17 +89,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="divider"></div>
 
         <div class="auth-footer">
-            Don't have an account? 
-            <a href="/register.php">Create one here</a>
+            Don't have an account?
+            <a href="<?= h(url('register.php')) ?>">Create one here</a>
         </div>
 
         <div class="auth-footer" style="padding-top:0;font-size:0.75rem;color:#aaa;padding-bottom:1.5rem;">
-            <strong>Demo:</strong> admin@osas.ac.ke / Admin@123 &nbsp;|&nbsp; student@test.com / Test@123
+            <strong>Demo:</strong> admin@osas.ac.ke / Admin@123 | student@test.com / Test@123
         </div>
     </div>
 
     <script>
-    // Show password toggle
     document.querySelector('#password').addEventListener('dblclick', function() {
         this.type = this.type === 'password' ? 'text' : 'password';
     });
